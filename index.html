@@ -1,0 +1,424 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Play, Pause, SkipBack, SkipForward, Upload, Menu, X, Info, Music, FolderUp, AlignLeft, Clock, AlertTriangle, Hammer } from 'lucide-react';
+
+
+// --- GAME DATA ---
+const GAMES = [
+ {
+   id: 1,
+   title: 'Basketball Stars',
+   genre: 'Sports / 2-Player',
+   desc: 'Dribble, shoot, and score in this fast-paced 1v1 and 2-player basketball showdown!',
+   img: 'https://www.crazygames.com/game/basketball-legends-2020',
+   video: 'https://rr2---sn-q4fl6nsk.googlevideo.com/videoplayback?expire=1774604416&ei=IPzFaYLoAdeKr9gPvOLPoAc&ip=43.166.177.134&id=o-AC2TF7WujUgnor3I7V-OJ-S8J0QNXEPsDLfSyNpUUjzI&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&siu=1&bui=AUUZDGIVHmCLeOXSE605kIGDTR3wsvyDKScCe-_Fznpv_K9hK2MWUU9vJfz2ZG3ukYGs8h3e7w&vprv=1&svpuc=1&mime=video%2Fmp4&ns=gZi_sEuAg-MuCcaMO12cL6cT&rqh=1&cnr=14&ratebypass=yes&dur=81.316&lmt=1675924508094320&lmw=1&fexp=51565116,51565682,51791334&c=TVHTML5&sefc=1&txp=6219224&n=K_JDZRbPCzD1Mg&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRQIhALSXaQHBSXwjOAyWUDD-rkvZ70E0N_xCL0Wr84JgfSqSAiBAJKqZa_6rqaEDi9IjMnzCElwWosr4Y9iCkX-X6NgH8A%3D%3D&redirect_counter=1&rm=sn-p5qe7y76&rrc=104&req_id=4986ecbd6e81a3ee&cms_redirect=yes&ipbypass=yes&met=1774582823,&mh=Zo&mip=2603:8080:9600:cc18:140c:9432:55c4:9b3c&mm=31&mn=sn-q4fl6nsk&ms=au&mt=1774582397&mv=m&mvi=2&pl=48&lsparams=ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIgJTe_fYuePTjP_roJ7uVBut1hccpFWWnEHT0Yi5YzP0ICIQDamEBu8SMKkBFOvrsQm11xyHumnF3ZZ5pfsL_34ncDVg%3D%3D',
+   url: 'https://vision-rubx.github.io/BASKETBALL_STARS/'
+ },
+ {
+   id: 2,
+   title: 'Moto X3M',
+   genre: 'Racing / Action',
+   desc: 'Grab your dirt bike, brave challenging obstacle courses, and pull off sick stunts!',
+   img: 'https://img.gamedistribution.com/f9c8d5d41512401f8d43494e1d1f618d-512x512.jpeg',
+   video: 'https://media.w3.org/2010/05/bunny/trailer.mp4',
+   url: 'https://html5.gamedistribution.com/f9c8d5d41512401f8d43494e1d1f618d/'
+ },
+ {
+   id: 3,
+   title: '2048 Blocks',
+   genre: 'Puzzle / Logic',
+   desc: 'A brain-teasing puzzle game! Merge blocks with the same numbers to reach 2048.',
+   img: 'https://img.gamedistribution.com/b281fbfce16541628172b0c34da83995-512x512.jpeg',
+   video: 'https://media.w3.org/2010/05/bunny/movie.mp4',
+   url: 'https://html5.gamedistribution.com/b281fbfce16541628172b0c34da83995/'
+ },
+ {
+   id: 4,
+   title: 'Soccer Physics',
+   genre: 'Sports / Casual',
+   desc: 'Hilarious, unpredictable 1-button soccer! Kick your way to victory.',
+   img: 'https://img.gamedistribution.com/138e0789ce0c4e78a2e1db5c1d32ba81-512x512.jpeg',
+   video: 'https://media.w3.org/2010/05/video/movie_300.mp4',
+   url: 'https://html5.gamedistribution.com/138e0789ce0c4e78a2e1db5c1d32ba81/'
+ },
+ { id: 5, title: 'OvO', genre: 'Action / Parkour', desc: 'Fast-paced stickman parkour.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 6, title: 'Basket Random', genre: 'Sports / Casual', desc: 'Wacky physics-based basketball.', img: 'https://images.unsplash.com/photo-1542652694-40abf526446e?q=80&w=400', video: '', url: '' },
+ { id: 7, title: 'Geometry Dash', genre: 'Arcade / Rhythm', desc: 'Jump and fly through danger!', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 8, title: 'Monkey Mart', genre: 'Idle / Management', desc: 'Manage your own monkey supermarket.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 9, title: 'Slope 3', genre: 'Action / Arcade', desc: 'Roll down the neon slope.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 10, title: 'Slope', genre: 'Action / Arcade', desc: 'The original neon slope run.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 11, title: 'Subway Surfers', genre: 'Endless Runner', desc: 'Surf the subways!', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 12, title: 'Cookie Clicker', genre: 'Idle / Clicker', desc: 'Click for cookies!', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 13, title: "World's Hardest Game", genre: 'Puzzle / Skill', desc: 'Test your reflexes and patience.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 14, title: 'Snow Rider 3D', genre: 'Action / Arcade', desc: 'Ride the snow and avoid obstacles.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 15, title: 'Rooftop Snipers', genre: 'Action / Shooter', desc: 'Pixelated rooftop duels.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 16, title: 'BitLife', genre: 'Simulation', desc: 'Live a digital life.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 17, title: "Baldi's Basics", genre: 'Horror / Edutainment', desc: 'Learn math with Baldi!', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' },
+ { id: 18, title: 'The Henry Stickmin', genre: 'Adventure', desc: 'Choose your own adventure.', img: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400', video: '', url: '' }
+];
+
+
+// --- COMPONENTS ---
+
+
+const GameCard = ({ game, onClick }) => {
+ const videoRef = useRef(null);
+
+
+ const handleMouseEnter = () => {
+   if (videoRef.current) {
+     videoRef.current.play().catch(e => console.warn("Autoplay prevented or missing source", e));
+   }
+ };
+
+
+ const handleMouseLeave = () => {
+   if (videoRef.current) {
+     videoRef.current.pause();
+     videoRef.current.currentTime = 0;
+   }
+ };
+
+
+ return (
+   <div
+     className="group bg-[#0a0a0a] border border-[#333] hover:border-white rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_15px_30px_rgba(255,255,255,0.1)] hover:bg-[#111] flex flex-col relative z-10"
+     onClick={() => onClick(game.url)}
+     onMouseEnter={handleMouseEnter}
+     onMouseLeave={handleMouseLeave}
+   >
+     <div className="relative w-full aspect-video bg-black border-b border-[#333] group-hover:border-white transition-colors overflow-hidden">
+       <img
+         src={game.img}
+         alt={game.title}
+         className="absolute inset-0 w-full h-full object-cover z-10 group-hover:opacity-0 transition-opacity duration-300"
+         onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=400'; }}
+       />
+       <video
+         ref={videoRef}
+         src={game.video}
+         muted
+         loop
+         playsInline
+         className="absolute inset-0 w-full h-full object-cover z-0"
+       />
+     </div>
+    
+     <div className="relative h-20 flex items-center justify-center px-4 font-sans text-center">
+       <div className="absolute w-full px-4 group-hover:opacity-0 group-hover:-translate-y-2 transition-all duration-300">
+         <h2 className="text-lg text-white font-medium tracking-wide truncate m-0 mb-1">{game.title}</h2>
+         <p className="text-[11px] text-[#888] uppercase tracking-[1.5px] m-0">{game.genre}</p>
+       </div>
+       <div className="absolute w-full px-5 text-[12px] text-[#ccc] leading-relaxed opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 pointer-events-none">
+         {game.desc}
+       </div>
+     </div>
+   </div>
+ );
+};
+
+
+export default function App() {
+ const [activeGameUrl, setActiveGameUrl] = useState(null);
+ const [showUpdates, setShowUpdates] = useState(false);
+ const [showMusicMenu, setShowMusicMenu] = useState(false);
+ const [isGameMenuExpanded, setIsGameMenuExpanded] = useState(false);
+ const [showLyrics, setShowLyrics] = useState(false);
+  const audioRef = useRef(null);
+ const [isPlaying, setIsPlaying] = useState(false);
+ const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  const [tracks, setTracks] = useState([
+   {
+     section: "Chris Travis",
+     title: "Shining Angel",
+     artist: "Chris Travis",
+     src: "https://rr2---sn-5uaeznls.googlevideo.com/videoplayback?expire=1774594266&ei=etTFabeXMe60kucPxaW8wAw&ip=43.166.176.104&id=o-AFEQhTmSiUfHUKGuqynOqMQUQHbnyxn2XVj5SBGcEkHF&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&gcr=us&siu=1&bui=AUUZDGI5WqsUI-9_JlvMAigwT9ixVIRHeFdvR8RWG6nBenh1KReTjik8oiAwPLz4IV61FJux0g&vprv=1&svpuc=1&mime=video%2Fmp4&ns=STq_cBCaFa2gaKo23yEXIbsT&rqh=1&cnr=14&ratebypass=yes&dur=155.039&lmt=1766223968507455&lmw=1&fexp=51565115,51565682,51791334&c=TVHTML5&sefc=1&txp=2318224&n=ZUM9PAQdBJwE7w&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRgIhANhN2IYhReUfFuNI3coSLKFXeZ6wSjR6UBLDFIn8uAXtAiEAyj0uFRMlSCobfDnWNChXZAZwR2AtJ0qeabu9c7H2Nxc%3D&redirect_counter=1&rm=sn-vgqes77s&rrc=104&req_id=323d6ba70beaa3ee&cms_redirect=yes&cmsv=e&cps=117&ipbypass=yes&met=1774572688,&mh=FS&mip=155.117.189.92&mm=31&mn=sn-5uaeznls&ms=au&mt=1774572084&mv=m&mvi=2&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIgB4V2oxgTXQsVsMwSG39VeMVGpp2nmnzzR12ETrk3mp4CIQDpZI9NHwD8-NCT34CSIJ5uQJ1rO8xOU_YlhqDM6lC0ZQ%3D%3D",
+     lyrics: `[Verse 1]\nI got friends and they rock with me\nI got stacks and the swag on me\nCall me Yu-gi-oh I'm the game king\nGucci loafers on I look like a dream\nThey all stay on my wave\nGet paid and we play\nShe say that she know my face\nI said girl what's the place?\nWe chilling and I'm sipping juice\nTryna catch a good wave\nEye to eye I touch her soul\nI know I make your heart cold\nI know I make your soul glow\nI know I make your mind blow\nBut baby I'm bringing hope\nYou get enough that you do the most\nOn my love, we go\nI get ahead, I might get it tho\nYoung Kenshin, I been the best since 2006 man\n\n[Hook]\nI'm shining and I'm sparkling [x14]\n\n[Verse 2]\nI'm shining and I'm sparkling, you haters so annoying, others so boring\nI'm shining and I'm sparkling, shining and I'm sparkling\nYeah I been paid, getting guap won't be a slave to this lame old game\nI play the game, won't be the same with these other players cause I'm the mayor\nI been fly, I been great, just getting greater\nYeah life is good but it's getting better\n\n[Outro]\nI'm shining and I'm sparkling\nShining and I'm sparkling\nI'm shining and I'm sparkling\nShining and I'm sparkling\nI'm shining and I'm gorgeous`
+   },
+   { section: "Chris Travis", title: "Let Me Flex", artist: "Chris Travis", src: "https://rr4---sn-p5qs7nzr.googlevideo.com/videoplayback?expire=1774601014&ei=1u7Fae2RHoCVkucP-Iv0uAQ&ip=43.166.177.134&id=o-AC0OZVmYyBfEhGZg-wqyU96tIFudLHVd4TTYbiomuifi&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&siu=1&bui=AUUZDGJVH8sPvpBVvB_NWVWULRg1WxqXblgTlG-NFDtMEyLcSAupPCmRj8f-7R6ZtHswg_cNlw&vprv=1&svpuc=1&mime=video%2Fmp4&ns=fD-z2CeiNZ566JVqQrPs8ncT&rqh=1&cnr=14&ratebypass=yes&dur=206.541&lmt=1681550248439966&lmw=1&fexp=51565116,51565682,51791334&c=TVHTML5&sefc=1&txp=2219224&n=R0HdxquszSpzBA&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRAIgbzBbTqCaW2wl1juDdKuWcSTK-mjZQhvoz4ukKlLcs5QCIE1qSWjiilNZ2xxHci5Qb8fOsymBl2HtVikhq4bAxOtr&redirect_counter=1&rm=sn-p5qeez7z&rrc=104&req_id=70967a9dc844a3ee&cms_redirect=yes&cmsv=e&cps=199&ipbypass=yes&met=1774579430,&mh=zV&mip=155.117.189.92&mm=31&mn=sn-p5qs7nzr&ms=au&mt=1774578800&mv=m&mvi=4&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIgFs5r1eNGRHYH81tI0FbJVgUarD3yKyJ_jXwOtO9g_PgCIQDpte8vGC82A9NznXO0DN7oRDmwFfXlIwjHxubJOXpcvw%3D%3D", lyrics: "" },
+   { section: "Chris Travis", title: "Crunch Time", artist: "Chris Travis", src: "https://rr2---sn-p5qlsn76.googlevideo.com/videoplayback?expire=1774601264&ei=0O_FafT-JvTr1d8Pv8u18Ao&ip=170.106.15.4&id=o-ALDYlgAtyvzURm2kgvbAWASwEup68nZNz9HnYHHd8OVw&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&siu=1&bui=AUUZDGIHcs_uXhxJjkqeQe80X4EmU4DYH2ZwCDriownmh2II9YKHUsDjeDtd96jHAXvDoZTsbw&vprv=1&svpuc=1&mime=video%2Fmp4&ns=Sx0sfEtAbMpYlwVrS9_1PwET&rqh=1&cnr=14&ratebypass=yes&dur=233.267&lmt=1746218841833905&lmw=1&fexp=51565115,51565682,51791334&c=TVHTML5&sefc=1&txp=4538534&n=b1C_JjufLfr65Q&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRQIgZpHPEc2Pkb5Far5jHrPITwdqxHT6tK8OamhF4d9ti_sCIQCHiABVQnPzgQUMRHK1fZ1TthDQpjr6nKFvTiqlhYWKcQ%3D%3D&redirect_counter=1&rm=sn-p5qeel7l&rrc=104&req_id=7de849f4cd03a3ee&cms_redirect=yes&cmsv=e&cps=200&ipbypass=yes&met=1774579670,&mh=95&mip=155.117.189.92&mm=31&mn=sn-p5qlsn76&ms=au&mt=1774578800&mv=m&mvi=2&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRgIhAIXFJHgciVQqPztBwGl4C_cQ5_g95bNGAkRfvMwPetTLAiEA1Q9W5koy6xWOBHwf9jgyN8a4e9CPLraLq1qcEB5i0CY%3D", lyrics: "" },
+   { section: "Chris Travis", title: "In My Zone", artist: "Chris Travis", src: "https://rr1---sn-p5qlsn7l.googlevideo.com/videoplayback?expire=1774601203&ei=k-_FadT6CLeA0_wP7ayQ0AM&ip=43.166.131.82&id=o-AK7M9wrfbHe5LA5BM9R45gk_KHh9MJbJJ1qtXsJZF5-y&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&gcr=us&siu=1&bui=AUUZDGJ095mMQzJufXYLBOxKQqqHkEYgCJO1rDd0lr4Eaei3QSyS0QwxwbLdFjJ6KpmvXyfi_Q&vprv=1&svpuc=1&mime=video%2Fmp4&ns=Jfks9K-uAq48Hgaw1pv5jVkT&rqh=1&gir=yes&clen=5393476&ratebypass=yes&dur=226.301&lmt=1759313407886985&lmw=1&fexp=51565116,51565682,51791334&c=TVHTML5&sefc=1&txp=2319224&n=xXuWhjaMDdvdhA&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRAIgUXdAXO0Seway8Tyc7u_3OblQQAYOAJ_tbLSdXklu5DgCIGDDyD2Huu7ayf3ZDyy0kpHz6DelohH8Q_-kWbjCUmUF&redirect_counter=1&rm=sn-p5qee77e&rrc=104&req_id=dac9399b1d94a3ee&cms_redirect=yes&cmsv=e&cps=200&ipbypass=yes&met=1774579614,&mh=Vd&mip=155.117.189.92&mm=31&mn=sn-p5qlsn7l&ms=au&mt=1774578800&mv=m&mvi=1&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRgIhAIjebF-z500IMiu4JekhZngBoLEhe3ctcH9dAktrscghAiEA5l7NCdPgxrM_vg-A0OYvG47kxXXhEuE0myO1TX4edPs%3D", lyrics: "" },
+   { section: "Chris Travis", title: "Hur Lulluby", artist: "Chris Travis", src: "https://rr4---sn-vgqsknzd.googlevideo.com/videoplayback?expire=1774603143&ei=J_fFaePxGf6-1d8Pw9yr8Ak&ip=170.106.33.47&id=o-APPefTY29zt_UgwWqLwTj6OyJIq_VdvlvDbhxp9dKmu_&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&gcr=us&siu=1&bui=AUUZDGJTHuTKgxgat-1Sw5blplEt_iihptqze96uoJMq30AmkW8HmxerhobP4wlVpUJezW8C8A&vprv=1&svpuc=1&mime=video%2Fmp4&ns=uVBuSBuB0Yf0gFebfPKljPoT&rqh=1&gir=yes&clen=1573037&ratebypass=yes&dur=178.468&lmt=1759319999847254&lmw=1&fexp=51565115,51565681,51791334&c=TVHTML5&sefc=1&txp=2319224&n=5VJizzLTH6Xb3Q&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRQIhAPTsVXA40hTREuA0TVA_BKX2IHESWlOVr1vH6ft8aoreAiBq_Mhs2XlKfT8s561WS686WjkdOBsp2rdg5IV7rcKKOQ%3D%3D&rm=sn-p5qee67e&rrc=104,191&req_id=8da4324d6312a3ee&cps=100&ipbypass=yes&redirect_counter=2&cm2rm=sn-5uaee77l&cms_redirect=yes&cmsv=e&met=1774581608,&mh=2v&mip=155.117.189.92&mm=34&mn=sn-vgqsknzd&ms=ltu&mt=1774581151&mv=m&mvi=4&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIgSFctIUWuOYP4_olUbnJkNVNRjg0nouaCfqPdcxV2aEwCIQC_mQqqstIbGk3J_ROcDq5dIFk8Wg0o9eILwUEsSmU5aA%3D%3D", lyrics: "" },
+   { section: "Chris Travis", title: "Swerve Low", artist: "Chris Travis", src: "", maintenance: true, lyrics: "" },
+   { section: "Chris Travis", title: "Oh No", artist: "Chris Travis", src: "https://rr2---sn-vgqsrnz7.googlevideo.com/videoplayback?expire=1774603326&ei=3vfFaa3HEYXwy_sPkM31wQM&ip=170.106.15.4&id=o-AMrB5BueH-uvbg9TROqMPOAMki-cJ1hI1T7LmZDfHA9s&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&gcr=us&siu=1&bui=AUUZDGJU4Z-PqgLT1w6Vh2Jn-ybZGzLej3kH5oJmIStLjs3g4tjTuS8oqU-w_xoat_ZeL9mYpQ&vprv=1&svpuc=1&mime=video%2Fmp4&ns=iCHIhLrLgeBDaSJl0cAlC-AT&rqh=1&cnr=14&ratebypass=yes&dur=169.412&lmt=1661992367808365&lmw=1&fexp=51565115,51565682,51791334&c=TVHTML5&sefc=1&txp=2318224&n=efMVBFdvrltWEQ&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRAIgOaorTC0H1WNROBavUb_EMZI-0KliBk5wAEDwqreNkacCIBQMOuTrWapd-l2D9SVfGTVI7suVzCiH8-PDV6o4KoUa&rm=sn-p5qeer76&rrc=104,191&req_id=29fccedda65ca3ee&cps=100&ipbypass=yes&redirect_counter=2&cm2rm=sn-5uaee77l&cms_redirect=yes&cmsv=e&met=1774581736,&mh=OZ&mip=155.117.189.92&mm=34&mn=sn-vgqsrnz7&ms=ltu&mt=1774581151&mv=m&mvi=2&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIgNOPCdm9I0nmsoeEwUGDZ0o49ux-_Ncu_1TtWrghyKf4CIQCGEij1yqINeojGfyUZx4J9FgXNGTx5XmRqtHJLUunrVg%3D%3D", lyrics: "" },
+   { section: "Chris Travis", title: "Fiji Falls", artist: "Chris Travis", src: "https://rr3---sn-5uaeznez.googlevideo.com/videoplayback?expire=1774603130&ei=GffFadirO7rlpt8Pgv79mA8&ip=170.106.15.4&id=o-AJ-WekvZ1dTBS6jf7sh7E31Jn8HQUW-2gcVYZ-v2SxiT&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&gcr=us&siu=1&bui=AUUZDGK4OI0r-_J6xLriIAXMnrFRfWHWdGMBRItnYZPhN0UuFX_G9bcRSGjBmfE6H4e4gSKGog&vprv=1&svpuc=1&mime=video%2Fmp4&ns=wLI07NthP71F1bsvqTjWuaYT&rqh=1&cnr=14&ratebypass=yes&dur=174.149&lmt=1771778075274669&lmw=1&fexp=51565115,51565682,51791334&c=TVHTML5&sefc=1&txp=2318224&n=ae2MtrZwQWNS2w&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRAIgPLHWjnbpHNxBzcxYwfM6mcA_A1vkS_ftsiCYsQS3L5wCIClSWOYHLPzCG6ZaYxToOXWfKTuBx1PLrFs_8LO4zm2Z&redirect_counter=1&rm=sn-p5qeld7z&rrc=104&req_id=2347d525c1b9a3ee&cms_redirect=yes&cmsv=e&cps=230&ipbypass=yes&met=1774581548,&mh=xE&mip=155.117.189.92&mm=31&mn=sn-5uaeznez&ms=au&mt=1774581189&mv=m&mvi=3&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIgBqf79zxydbJF8M1BPFhljNORb1693gkEV6hnLtGoFK8CIQDu9fyNv2yL1kRWN5ACvyQZ5xUvAfPN8c-9BMxnOZ0VEQ%3D%3D", lyrics: "" },
+   { section: "Chris Travis", title: "Staying True", artist: "Chris Travis", src: "https://rr4---sn-p5qlsn7l.googlevideo.com/videoplayback?expire=1774601480&ei=qPDFadeTCM-uy_sPv4P8EA&ip=43.166.177.134&id=o-AP6Gi73nNms-VsP-j65yiJ_MPkU_gXvYRTADmdL31cD7&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&siu=1&bui=AUUZDGLp2GCYmSgGVE1XhaAmdIH3kUqV0kg_uFEHU6Ewdv_xDq1dszGvHrDyTIPg7OUaKzSuCA&vprv=1&svpuc=1&mime=video%2Fmp4&ns=PHMa5gtE6o5hUIQduO1oYH8T&rqh=1&cnr=14&ratebypass=yes&dur=245.179&lmt=1746050644987819&lmw=1&fexp=51565116,51565682,51791334&c=TVHTML5&sefc=1&txp=4438534&n=uhlp00FjvqBubQ&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRQIhALZHHUzyZ85Ynh0AESraIGpuOjzI98CAuFBxN3ZeeUgVAiAMuPeoD9XRDA2nIQulZOTmUFYJT9tCtmwgQHnPtvxBWQ%3D%3D&redirect_counter=1&rm=sn-p5qee77z&rrc=104&req_id=7af2978b120ba3ee&cms_redirect=yes&cmsv=e&cps=200&ipbypass=yes&met=1774579935,&mh=_R&mip=155.117.189.92&mm=31&mn=sn-p5qlsn7l&ms=au&mt=1774579286&mv=m&mvi=4&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIge-A-v_KHBteLWgScaCYAGP7nONqV3LuxAvKgj8y2kIgCIQC8hm_m4Gu7z3lc2Eu4ytJ9LamVAblG7ynjQDGBRPF3gw%3D%3D", lyrics: "" },
+   { section: "Chris Travis", title: "Adapt", artist: "Chris Travis", src: "https://rr4---sn-qjp5q5-5q.googlevideo.com/videoplayback?expire=1774601473&ei=ofDFafP8Btbyut0Pr_HXkQ8&ip=170.106.15.4&id=o-AL6fD7OlWs2pSDtLsJl0aomBSiDZ5eD1PBLeQ93IdFcw&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&gcr=us&siu=1&bui=AUUZDGI9iLZuoOyJ6E90PItzVruPpPj0ToTqnGUyQu3NVYWlGH8S0Su7jAlLCqC4mWcBqEwZnw&vprv=1&svpuc=1&mime=video%2Fmp4&ns=_xNRaTPeXB51Zze3AQiGvooT&rqh=1&gir=yes&clen=4109808&ratebypass=yes&dur=160.124&lmt=1759319365420889&lmw=1&fexp=51565115,51565682,51791334&c=TVHTML5&sefc=1&txp=2319224&n=K-knM4GrKmKpvw&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRgIhAK1riN20tQKR6GjAzPMn5oWUk6q-x0bLMBlSurW_nRSmAiEA4UK8CkRosW7AH9xKpu1JTxbgwuoHkkK71IVQc82Nrqw%3D&redirect_counter=1&rm=sn-p5qee67z&rrc=104&req_id=4b290e9bcd4da3ee&cms_redirect=yes&cmsv=e&cps=100&ipbypass=yes&met=1774579908,&mh=JX&mip=155.117.189.92&mm=31&mn=sn-qjp5q5-5q&ms=au&mt=1774579286&mv=m&mvi=4&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIgLNdKNcFwIbl6XGDe65lXhtmmusgKKmFWFzbIudp5s0UCIQCkbc4BmHVXam9Es0Hg1BnaC6qSkhrY8V_vmGOFggqNyA%3D%3D", lyrics: "" },
+   { section: "Chris Travis", title: "LA to Merphis", artist: "Chris Travis", src: "https://rr1---sn-p5qs7nd7.googlevideo.com/videoplayback?expire=1774601457&ei=kfDFaZ9rhIGS5w-W_PngCA&ip=170.106.15.4&id=o-AHM4YQx4mkB4CocejkjE3sy89QKcCgElYln5uciMevXX&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&gcr=us&siu=1&bui=AUUZDGJI8D_y2NmkvadmNI1z8JXxC3uNFQIviB5sxtvcCoWzT-U3X2kyN02AQ3HFc8LrSTOweg&vprv=1&svpuc=1&mime=video%2Fmp4&ns=XLD932Rt6hb0mcHixelaNJ8T&rqh=1&gir=yes&clen=4415202&ratebypass=yes&dur=174.010&lmt=1759319320084067&lmw=1&fexp=51565115,51565682,51791334&c=TVHTML5&sefc=1&txp=2319224&n=15Dh8rJukVFM6Q&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRQIhANU_O4jrmIb2HzFdbQVF8Fr5qqV9hdXdioDDvMoO_sqNAiAfFjxWK26Qa_zkwmxZd4wy8ErW3NXfNqaEDNEWDK7tDw%3D%3D&redirect_counter=1&rm=sn-p5qyy76&rrc=104&req_id=ec93f83d4b7ba3ee&cms_redirect=yes&cmsv=e&cps=115&ipbypass=yes&met=1774579887,&mh=pL&mip=155.117.189.92&mm=31&mn=sn-p5qs7nd7&ms=au&mt=1774579286&mv=m&mvi=1&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRgIhAKVyWRQKjWpwa8Eg42g4haf0ALFNzm8TxvlM1haBXVvuAiEAtYC2cyb2VsxfVPIAUIRRm1s6fmG5NRI2l3OT59jqvz4%3D", lyrics: "" },
+   { section: "Chris Travis", title: "Merphis to LA", artist: "Chris Travis", src: "https://rr2---sn-p5qlsnrr.googlevideo.com/videoplayback?expire=1774601729&ei=ofHFaZm7NJKNqL8PgpXIiQw&ip=43.130.125.160&id=o-ADdWN6oFZj4YqiwJMIEZy3xvFFqNnmaqwZ38Ty6Wv6kZ&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&siu=1&bui=AUUZDGICzL3UGpKyK8sIUNxzO_zm5Sp69Txb8-D6dCe96X9lHerWPh6s3z29oKxvTmlP627B7w&vprv=1&svpuc=1&mime=video%2Fmp4&ns=Wx0Wy12XgZoBkQvV-BVHHkcT&rqh=1&cnr=14&ratebypass=yes&dur=151.835&lmt=1706470636418548&lmw=1&fexp=51565115,51565682,51791334&c=TVHTML5&sefc=1&txp=4438434&n=YG1_b0VKDA819A&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRQIhAKiuYH8Xy_zANIlH9ohSHPZ6UTWoF9LBZGbFPVqagtQQAiB6w24kSO3djXH3d4cDtsLbH7odnOlRXybxaaZlBYp1-w%3D%3D&redirect_counter=1&rm=sn-p5qe767l&rrc=104&req_id=5f3daf06716aa3ee&cms_redirect=yes&cmsv=e&cps=157&ipbypass=yes&met=1774580220,&mh=Wn&mip=155.117.189.92&mm=31&mn=sn-p5qlsnrr&ms=au&mt=1774579757&mv=m&mvi=2&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIgNgtdkYjyGW82QSkpGCsELpbYuEYlhtNv3WKlsPT7ViACIQCBHcbtVsH2PrKqBg9Re814QSSVrXEV-3JgoV3wMp7tYA%3D%3D", lyrics: "" },
+   { section: "Chris Travis", title: "Say Nomo-", artist: "Chris Travis", src: "https://rr3---sn-p5qlsndr.googlevideo.com/videoplayback?expire=1774601734&ei=pvHFaezWNfKfkucP6InywA8&ip=43.166.156.72&id=o-AEpTto_auEvFFq3_YirvRrKSuoNoUCzLsYJjIZJ6_16j&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&gcr=us&siu=1&bui=AUUZDGIm-7MNfy8-e2-NzGYDFwlaPLq7BtDx3daJSHztRCSzU0vUUXwJoGdDUlbfOASufzVxPw&vprv=1&svpuc=1&mime=video%2Fmp4&ns=6xMH1-rZf76vkbrtjIUB-zUT&rqh=1&gir=yes&clen=1397241&ratebypass=yes&dur=165.093&lmt=1759315513549515&lmw=1&fexp=51565116,51565681,51791334&c=TVHTML5&sefc=1&txp=2319224&n=pnZf_wlFBDS41w&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Cgir%2Cclen%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRgIhAKYscyk01dbGUtobsBT_fyD17Qbk-3U_GyxOs_7_BI5nAiEA2NGs4FCXOtPl6fZX9hxmb1sryn85H38o8NyIXTNWuZM%3D&redirect_counter=1&rm=sn-p5qeer7z&rrc=104&req_id=5a8ebf918a76a3ee&cms_redirect=yes&cmsv=e&cps=100&ipbypass=yes&met=1774580156,&mh=BQ&mip=155.117.189.92&mm=31&mn=sn-p5qlsndr&ms=au&mt=1774579757&mv=m&mvi=3&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRAIgAtNgct5h_EdWomm65xAc2Qr_1GnE8RFd1EvepCrFGI0CIC87trcTHkDxR8JllX_exyPohfIqrh11nTkllFcF2qNd", lyrics: "" },
+   { section: "Chris Travis", title: "Crazy", artist: "Chris Travis", src: "https://rr1---sn-p5qlsn6z.googlevideo.com/videoplayback?expire=1774601701&ei=hPHFabCxPMjL0_wP18md6Ao&ip=43.166.176.104&id=o-AHMiqb4LhUHFAqoohQ_hPltNTI1UESA7FE1tc6cM_Z0U&itag=18&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&siu=1&bui=AUUZDGKiYBJVbzeiUNV3nqNmVMfNPQxO1lPZukXjv2Tkuo4DtR-o5221Q-BTmLb8fI80IoMT2A&vprv=1&svpuc=1&mime=video%2Fmp4&ns=ajUrp2rASuYoo7X7Yx7SyvsT&rqh=1&cnr=14&ratebypass=yes&dur=237.215&lmt=1735321810254064&lmw=1&fexp=51565115,51565682,51791334&c=TVHTML5&sefc=1&txp=8218224&n=3z013s1sBDheCA&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cgcr%2Csiu%2Cbui%2Cvprv%2Csvpuc%2Cmime%2Cns%2Crqh%2Ccnr%2Cratebypass%2Cdur%2Clmt&sig=AHEqNM4wRAIgWEgNp1iHONH4ROQVs9biIy1U5hJfYoc9HvcQN8vxjfcCIFCtveEY5bqSf12LyISBIJvW8uQ_UX3_6Cuc9ZWYWNPh&redirect_counter=1&rm=sn-p5qell7e&rrc=104&req_id=91c0cb4d71d0a3ee&cms_redirect=yes&cmsv=e&cps=99&ipbypass=yes&met=1774580139,&mh=g9&mip=155.117.189.92&mm=31&mn=sn-p5qlsn6z&ms=au&mt=1774579757&mv=m&mvi=1&pl=24&lsparams=cps,ipbypass,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRgIhALyCjSTBQ7okYg28Hm10V8PJMOnBtO_5lC2KNAZk-5yfAiEA_N5Emef-uuj6L3YsKXe526WO_cJbnomiMMwd_xU9nuY%3D", lyrics: "" },
+   { section: "Ariel Camacho", title: "Vida trucan", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Triste derrota", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Se va muriendo mi alma", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Rey de corazones", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "La bruta mala", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "El toro encartado", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Yo quisiera entrear", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Entre platicas y dudas", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Te voy a olvidar", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Las 4 De La Mañana", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Guerras de poder", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Flor hermosa", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Hay una mujer", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Ariel Camacho", title: "Buena vision", artist: "Ariel Camacho", src: "", lyrics: "" },
+   { section: "Lucki", title: "Self Destruct", artist: "Lucki", src: "", lyrics: "" },
+   { section: "Lucki", title: "More Than Ever", artist: "Lucki", src: "", lyrics: "" },
+   { section: "Lucki", title: "Peach Dream", artist: "Lucki", src: "" },
+   { section: "Lucki", title: "Leave Her", artist: "Lucki", src: "" },
+   { section: "Lucki", title: "Over", artist: "Lucki", src: "" },
+   { section: "Lucki", title: "Beam Me Up", artist: "Lucki", src: "" },
+   { section: "Lucki", title: "Goodfellas", artist: "Lucki", src: "" },
+   { section: "Lucki", title: "Distant", artist: "Lucki", src: "" },
+   { section: "Lucki", title: "X6", artist: "Lucki", src: "" },
+   { section: "Singles", title: "babydoll", artist: "Unknown", src: "" }
+ ]);
+  const canvasRef = useRef(null);
+
+
+ // Background Particles Logic
+ useEffect(() => {
+   const canvas = canvasRef.current;
+   if (!canvas) return;
+   const ctx = canvas.getContext('2d');
+   let animationFrameId;
+   let particlesArray = [];
+   const mouse = { x: null, y: null, radius: 150 };
+   const handleMouseMove = (e) => { mouse.x = e.clientX; mouse.y = e.clientY; };
+   const handleMouseOut = () => { mouse.x = undefined; mouse.y = undefined; };
+   window.addEventListener('mousemove', handleMouseMove);
+   window.addEventListener('mouseout', handleMouseOut);
+
+
+   class Particle {
+     constructor(x, y, directionX, directionY, size, color) {
+       this.x = x; this.y = y; this.directionX = directionX; this.directionY = directionY; this.size = size; this.color = color;
+     }
+     draw() {
+       ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false); ctx.fillStyle = this.color; ctx.fill();
+     }
+     update() {
+       if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+       if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+       let dx = (mouse.x || 0) - this.x; let dy = (mouse.y || 0) - this.y; let distance = Math.sqrt(dx*dx + dy*dy);
+       if (mouse.x && distance < mouse.radius + this.size) {
+         const forceDirectionX = dx / distance; const forceDirectionY = dy / distance;
+         const maxDistance = mouse.radius; const force = (maxDistance - distance) / maxDistance;
+         this.x -= forceDirectionX * force * 5; this.y -= forceDirectionY * force * 5;
+       } else {
+         this.x += this.directionX; this.y += this.directionY;
+       }
+       this.x += this.directionX * 0.5; this.y += this.directionY * 0.5;
+       this.draw();
+     }
+   }
+
+
+   const initParticles = () => {
+     particlesArray = [];
+     let numberOfParticles = (window.innerHeight * window.innerWidth) / 12000;
+     for (let i = 0; i < numberOfParticles; i++) {
+       let size = Math.random() * 2 + 0.5;
+       let x = Math.random() * (window.innerWidth - size * 4) + size * 2;
+       let y = Math.random() * (window.innerHeight - size * 4) + size * 2;
+       let directionX = (Math.random() * 1) - 0.5;
+       let directionY = (Math.random() * 1) - 0.5;
+       particlesArray.push(new Particle(x, y, directionX, directionY, size, 'rgba(255, 255, 255, 0.8)'));
+     }
+   };
+
+
+   const animateParticles = () => {
+     animationFrameId = requestAnimationFrame(animateParticles);
+     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+     for (let i = 0; i < particlesArray.length; i++) particlesArray[i].update();
+     for (let a = 0; a < particlesArray.length; a++) {
+       for (let b = a; b < particlesArray.length; b++) {
+         let dist = ((particlesArray[a].x - particlesArray[b].x) ** 2) + ((particlesArray[a].y - particlesArray[b].y) ** 2);
+         if (dist < (canvas.width / 10) * (canvas.height / 10)) {
+           ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - dist / 15000) * 0.6})`;
+           ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(particlesArray[a].x, particlesArray[a].y); ctx.lineTo(particlesArray[b].x, particlesArray[b].y); ctx.stroke();
+         }
+       }
+     }
+   };
+
+
+   const resizeCanvas = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; initParticles(); };
+   resizeCanvas(); animateParticles();
+   window.addEventListener('resize', resizeCanvas);
+   return () => {
+     window.removeEventListener('resize', resizeCanvas); window.removeEventListener('mousemove', handleMouseMove); window.removeEventListener('mouseout', handleMouseOut);
+     cancelAnimationFrame(animationFrameId);
+   };
+ }, []);
+
+
+ const togglePlay = () => {
+   const track = tracks[currentTrackIndex];
+   if (!audioRef.current || !track.src) return;
+   if (audioRef.current.paused) {
+     if (audioRef.current.readyState === 0) audioRef.current.load();
+     audioRef.current.play().catch(e => console.warn("Playback failed:", e));
+   } else {
+     audioRef.current.pause();
+   }
+ };
+
+
+ const playTrack = (index) => {
+   const track = tracks[index];
+   setCurrentTrackIndex(index);
+   setShowLyrics(false);
+   if (!track.src) { setIsPlaying(false); return; }
+   setTimeout(() => {
+     if (audioRef.current) { audioRef.current.load(); audioRef.current.play().catch(e => console.warn("Playback failed:", e)); }
+   }, 100);
+ };
+
+
+ const nextTrack = () => playTrack((currentTrackIndex + 1) % tracks.length);
+ const prevTrack = () => playTrack((currentTrackIndex - 1 + tracks.length) % tracks.length);
+
+
+ const handleFileUpload = (e) => {
+   const file = e.target.files[0];
+   if (file) {
+     const url = URL.createObjectURL(file);
+     const newTrack = { section: "Local Uploads", title: file.name.replace(/\.[^/.]+$/, ""), artist: "Your Local File", src: url, lyrics: "" };
+     setTracks([newTrack, ...tracks]);
+     playTrack(0);
+   }
+ };
+
+
+ const currentTrack = tracks[currentTrackIndex];
+
+
+ return (
+   <div className="min-h-screen bg-black text-white font-sans overflow-x-hidden selection:bg-white selection:text-black">
+     <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full z-0 pointer-events-none" />
+     <video ref={audioRef} src={currentTrack?.src} onEnded={nextTrack} onPlay={() => setIsPlaying(true)} onPause={() => setIsPlaying(false)} playsInline className="hidden" />
+
+
+     {/* --- MAIN MENU VIEW --- */}
+     <div className={`relative z-10 w-full min-h-screen flex flex-col items-center transition-all duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] origin-top will-change-transform ${activeGameUrl ? 'scale-[1.15] opacity-0 pointer-events-none' : 'scale-100 opacity-100'}`}>
+       <header className="w-full text-center pt-8 pb-10 border-b border-[#333]/50 mb-8 max-w-6xl">
+         <div className="flex justify-between items-center px-6 mb-6">
+           <button onClick={() => setShowMusicMenu(true)} className="flex items-center gap-2 px-5 py-2.5 bg-black border border-[#1a7332] text-white rounded-full text-xs font-medium uppercase tracking-widest hover:bg-[#1a7332] hover:shadow-[0_4px_15px_rgba(26,115,50,0.4)] transition-all duration-300">
+             <Music size={14} /> Music Menu
+           </button>
+           <div className="relative">
+             <button onClick={() => setShowUpdates(!showUpdates)} className="w-11 h-11 bg-black border border-white text-white rounded-full flex justify-center items-center font-serif italic text-xl hover:bg-white hover:text-black transition-all duration-300">i</button>
+             <div className={`absolute top-[55px] right-0 w-[260px] bg-[#0a0a0a] border border-white rounded-xl p-5 shadow-[0_10px_30px_rgba(0,0,0,0.9)] text-left z-50 transition-all duration-300 ${showUpdates ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-90 -translate-y-4 pointer-events-none'}`}>
+               <h3 className="mt-0 pb-2.5 border-b border-[#333] text-sm font-medium tracking-widest uppercase mb-3 text-white">System Updates</h3>
+               <ul className="pl-5 m-0 text-xs leading-[1.8] text-[#aaa] list-disc">
+                 <li><strong className="text-white">v3.1:</strong> Complete restoration of the Vision 3.0 codebase.</li>
+               </ul>
+             </div>
+           </div>
+         </div>
+         <h1 className="m-0 text-[46px] text-white tracking-[2px] font-serif font-bold italic">Vision 3.0</h1>
+         <p className="mt-2 text-[#aaa] font-serif italic text-lg tracking-[2px]">for those who find it</p>
+       </header>
+       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 px-8 pb-24 w-full max-w-[1200px]">
+         {GAMES.map(game => <GameCard key={game.id} game={game} onClick={setActiveGameUrl} />)}
+       </div>
+     </div>
+
+
+     {/* --- GAME PLAYER VIEW --- */}
+     <div className={`fixed inset-0 bg-black z-[500] transition-all duration-[600ms] ${activeGameUrl ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.95] pointer-events-none'}`}>
+       {activeGameUrl && <iframe src={activeGameUrl} className="w-full h-full border-none" title="Game Player" />}
+       <div className="fixed top-4 left-4 z-[1000] opacity-30 hover:opacity-100 transition-opacity duration-300" onMouseEnter={() => setIsGameMenuExpanded(true)} onMouseLeave={() => setIsGameMenuExpanded(false)}>
+         <button className="flex items-center gap-2 px-5 py-2.5 bg-black text-white border border-white rounded-full text-xs font-medium uppercase tracking-widest hover:bg-white hover:text-black transition-all">
+           <Menu size={14} /> Options
+         </button>
+         <div className={`flex flex-col gap-2.5 mt-2.5 transition-all duration-300 ${isGameMenuExpanded ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'}`}>
+           <button onClick={() => { setActiveGameUrl(null); setIsGameMenuExpanded(false); }} className="px-5 py-2.5 bg-black text-white border border-white rounded-full text-xs font-medium uppercase tracking-widest hover:bg-white hover:text-black transition-all shadow-lg text-center w-full">Exit Game</button>
+           <button onClick={() => setShowMusicMenu(true)} className="px-5 py-2.5 bg-black text-white border border-[#1a7332] rounded-full text-xs font-medium uppercase tracking-widest hover:bg-[#1a7332] hover:text-white transition-all shadow-lg text-center w-full">Music Menu</button>
+         </div>
+       </div>
+     </div>
+
+
+     {/* --- MUSIC PLAYER MODAL --- */}
+     <div className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-[2000] flex items-center justify-center transition-opacity duration-300 ${showMusicMenu ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+       <div className={`w-[340px] bg-[#0a0a0a] border border-white rounded-xl p-6 shadow-[0_20px_50px_rgba(0,0,0,0.9)] transition-all duration-500 ${showMusicMenu ? 'scale-100 translate-y-0 opacity-100' : 'scale-90 translate-y-8 opacity-0'}`}>
+         <div className="flex justify-between items-center border-b border-[#333] pb-4 mb-4">
+           <h3 className="m-0 text-base font-medium tracking-widest uppercase flex items-center gap-2"><Music size={16} /> Player</h3>
+           <div className="flex items-center gap-4">
+             <label className="cursor-pointer text-[#666] hover:text-[#1a7332] transition-colors" title="Load Local Track">
+               <FolderUp size={18} />
+               <input type="file" accept="audio/*,video/mp4" className="hidden" onChange={handleFileUpload} />
+             </label>
+             <button onClick={() => setShowMusicMenu(false)} className="text-white hover:scale-125 transition-transform"><X size={20} /></button>
+           </div>
+         </div>
+
+
+         <div className="text-center mb-6 mt-4 relative">
+           <div className="text-lg font-bold font-serif tracking-[1px] mb-1 truncate px-2 text-white">{currentTrack?.title}</div>
+           <div className="text-xs text-[#888] uppercase tracking-[2px] truncate px-2">{currentTrack?.artist}</div>
+          
+           {/* Maintenance / Soon Status */}
+           {currentTrack?.maintenance ? (
+             <div className="mt-2 text-[10px] text-red-500/90 font-bold uppercase tracking-[2px] flex items-center justify-center gap-1.5 animate-pulse">
+               <Hammer size={12} /> Under Maintenance
+             </div>
+           ) : !currentTrack?.src && (
+             <div className="mt-2 text-[10px] text-amber-500/80 uppercase tracking-widest flex items-center justify-center gap-1">
+               <Clock size={10} /> Soon to come
+             </div>
+           )}
+          
+           <button onClick={() => setShowLyrics(!showLyrics)} className={`mx-auto mt-4 flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-[10px] uppercase tracking-widest border transition-colors ${showLyrics ? 'border-[#1a7332] text-[#1a7332] bg-[#1a7332]/10' : 'border-[#333] text-[#666] hover:text-white hover:border-white'}`}>
+             <AlignLeft size={12} /> {showLyrics ? 'Hide Lyrics' : 'Lyrics'}
+           </button>
+         </div>
+
+
+         <div className="flex justify-center items-center gap-5 mb-6">
+           <button onClick={prevTrack} className="text-white hover:text-neutral-400 p-2 rounded-full hover:bg-neutral-800"><SkipBack size={20} fill="currentColor" /></button>
+           <button onClick={togglePlay} disabled={!currentTrack?.src} className={`w-[52px] h-[52px] rounded-full flex items-center justify-center transition-all ${!currentTrack?.src ? 'bg-neutral-800 text-neutral-500 cursor-not-allowed opacity-50' : 'bg-[#1a7332] hover:bg-[#208b3c] text-white hover:scale-110'}`}>
+             {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-1" />}
+           </button>
+           <button onClick={nextTrack} className="text-white hover:text-neutral-400 p-2 rounded-full hover:bg-neutral-800"><SkipForward size={20} fill="currentColor" /></button>
+         </div>
+
+
+         <div className="max-h-[160px] overflow-y-auto border-t border-[#333] pt-4 pr-1 scrollbar-thin scrollbar-thumb-neutral-600 scrollbar-track-transparent">
+           {showLyrics ? (
+             <div className="text-[11px] leading-relaxed text-[#ccc] whitespace-pre-line text-center italic">{currentTrack?.lyrics || "Lyrics coming soon..."}</div>
+           ) : (
+             <ul className="list-none p-0 m-0">
+               {tracks.map((track, index) => {
+                 const showHeader = index === 0 || tracks[index - 1].section !== track.section;
+                 return (
+                   <React.Fragment key={index}>
+                     {showHeader && <div className="text-[10px] text-[#1a7332] font-bold uppercase tracking-[2px] mt-4 mb-2 px-2 border-b border-[#333]/30 pb-1">{track.section}</div>}
+                     <li onClick={() => playTrack(index)} className={`p-2.5 rounded-md cursor-pointer flex justify-between items-center transition-colors text-xs mb-1 ${index === currentTrackIndex ? 'bg-[#1a7332] text-white' : 'hover:bg-[#111] text-[#ccc]'}`}>
+                       <div className="flex flex-col truncate mr-2">
+                         <span className="truncate">{track.title}</span>
+                         {track.maintenance ? (
+                           <span className="text-[8px] text-red-500 uppercase font-bold flex items-center gap-1"><Hammer size={8} /> Maintenance</span>
+                         ) : !track.src && (
+                           <span className="text-[8px] text-amber-600/70 uppercase">Soon to come</span>
+                         )}
+                       </div>
+                       <span className={`text-[10px] ${index === currentTrackIndex ? 'text-white/70' : 'text-[#555]'}`}>{track.artist}</span>
+                     </li>
+                   </React.Fragment>
+                 );
+               })}
+             </ul>
+           )}
+         </div>
+       </div>
+     </div>
+   </div>
+ );
+}
+
+
+
+
